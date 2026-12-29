@@ -1,7 +1,9 @@
 local M = {}
 
+local MAX_SAFE_INTEGER = 9007199254740991
+
 local function isRevision(value)
-    return type(value) == "number" and value == value and value >= 0 and value < math.huge and value % 1 == 0
+    return type(value) == "number" and value == value and value >= 0 and value <= MAX_SAFE_INTEGER and value % 1 == 0
 end
 
 local function copy(value, seen)

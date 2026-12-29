@@ -19,7 +19,7 @@ Use this when a Roblox game's saves fail intermittently, you worry an old retry 
 9. State unresolved platform risks: throttling, cache, serialization, scheduling, cross-server races, and exact session-lock semantics need project/live verification.
 
 ## Bundled adapter contract
-`scripts/save_failure_replay.luau` uses injected `getAsync(store,key,true)` (the final `true` requests a fresh reconciliation read in the fake contract) and `updateAsync(store,key,transform)`. It is a deterministic model, not a drop-in DataStore wrapper. Snapshots carry an increasing integer `revision`; project-specific session locking must be modeled from the user's actual code.
+`scripts/save_failure_replay.luau` uses injected `getAsync(store,key,true)` where the final boolean is a **test-adapter flag**, not a Roblox API argument; it means “request a fresh backend read.” A real adapter must translate that flag to `DataStore:GetAsync(key, options)` with an actual `DataStoreGetOptions` instance whose `UseCache` property is `false` (for example, `local options = Instance.new("DataStoreGetOptions"); options.UseCache = false`). Never pass the boolean directly to `GetAsync`. The write adapter models `UpdateAsync(store,key,transform)`; this is a deterministic model, not a drop-in DataStore wrapper. Snapshots carry an increasing safe integer `revision`; project-specific session locking must be modeled from the user's actual code.
 
 ## Official references
 - DataStore best practices: https://create.roblox.com/docs/cloud-services/data-stores/best-practices
